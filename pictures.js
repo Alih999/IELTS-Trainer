@@ -1,5 +1,5 @@
 // One odd little scene for each phrase, in the same order as in topics.js. A strange picture is easier to remember than a definition.
-// tools/prompts.js turns a topic's scenes into a request for an image generator. SHEETS names the finished ones: pictures/<id>.jpg, 4 across and 2 down.
+// sheetPrompt turns a topic's scenes into a request for an image generator. SHEETS names the finished ones: pictures/<id>.jpg, 4 across and 2 down.
 const SCENES = {
   work: ['a calm engineer conducting two electrical cabinets with a baton, like an orchestra', 'a worker sliding under a closing garage door with a finished circuit board in one hand', 'a person in a hard hat climbing a road shaped like a giant, almost vertical letter C', 'two muddy, oily hands proudly holding a repaired motor', 'an engineer standing on top of a small cabinet like a mountaineer on a summit, arms raised', 'a tightrope walker holding a pole with a laptop on one end and a family dinner table on the other', 'an office worker climbing a very tall ladder whose steps are office desks', 'a juggler keeping a circuit board, a phone, a wrench and a blueprint in the air'],
   study: ['a student pushing the horizon line wider with both hands, like opening curtains', 'a student running beside a train made of stacked papers', 'a scientist carrying a whole laboratory out of a door on their back', 'a formula on a blackboard falling into a machine and coming out as a working toy car', 'a student hugging a large red heart that has a keyhole and books inside', 'a runner sitting tired on the track while the others disappear far ahead', 'a huge book shouting orders at a small student who is lifting weights', 'a person in a graduation cap chasing a flying diploma with a butterfly net'],
@@ -18,3 +18,12 @@ const SCENES = {
 };
 const SHEETS = [];
 const sceneOf = k => { const i = k.lastIndexOf('-'); return SCENES[k.slice(0, i)]?.[+k.slice(i + 1)] || ''; };
+// The request for an image generator that makes one topic's sheet.
+const PANEL = ['Top row, first from left', 'Top row, second', 'Top row, third', 'Top row, fourth', 'Bottom row, first from left', 'Bottom row, second', 'Bottom row, third', 'Bottom row, fourth'];
+const sheetPrompt = id => `Create one wide image, 2:1 (for example 2048 x 1024 pixels), divided into 8 equal square panels: 4 columns and 2 rows. Thin, straight white lines separate the panels, and every scene stays completely inside its own panel.
+
+Style for all panels: a warm, modern editorial illustration with clean shapes, soft light and a little paper texture. Use the same colours everywhere: deep navy, sunny yellow, orange, green and light cream. One large, clear subject in the centre, a simple background, and a playful, slightly surreal idea that is understood in one second on a small phone screen.
+
+${SCENES[id].map((s, i) => `${i + 1}. ${PANEL[i]}: ${s}.`).join('\n')}
+
+Do not write any words, letters, numbers, labels, captions, logos or watermarks anywhere in the image. Draw correct hands and faces, and invented people of different ages who do not resemble anyone real.`;
