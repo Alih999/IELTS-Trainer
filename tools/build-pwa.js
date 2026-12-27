@@ -2,8 +2,9 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const root = path.join(__dirname, '..'), out = path.join(root, 'pwa');
 fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out);
-const JS = ['data', 'topics', 'writing', 'skills', 'coach', 'vis', 'phone', 'app'].map(x => x + '.js');
-for (const f of [...JS, 'fonts', 'icons']) fs.cpSync(path.join(root, f), path.join(out, f), { recursive: true });
+const JS = ['data', 'topics', 'pictures', 'stories', 'icons', 'writing', 'skills', 'coach', 'vis', 'phone', 'app'].map(x => x + '.js');
+const DIRS = ['fonts', 'icons', 'pictures'].filter(d => fs.existsSync(path.join(root, d)));
+for (const f of [...JS, ...DIRS]) fs.cpSync(path.join(root, f), path.join(out, f), { recursive: true });
 const face = (n, f, u) => `@font-face{font-family:${n};src:url(fonts/${f}-wght-normal.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:${u}}`;
 const EXT = 'U+0100-02BA,U+1E00-1E9F,U+20A0-20C0', LAT = 'U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2190-2193';
 const css = [['Lexend', 'lexend'], ['Figtree', 'figtree']].map(([n, f]) => face(n, f + '-latin-ext', EXT) + face(n, f + '-latin', LAT)).join('');
@@ -12,7 +13,7 @@ html = html.replace(/<!--pwa--><link[^>]+>/, `<meta name="theme-color" content="
 if (!html.includes('PWA = 1')) throw new Error('index.html lost its <!--pwa--> mark');
 fs.writeFileSync(path.join(out, 'index.html'), html);
 fs.writeFileSync(path.join(out, 'manifest.webmanifest'), JSON.stringify({ id: './', name: 'IELTS trainer', short_name: 'IELTS', description: 'Speaking, writing, reading and listening practice for IELTS', lang: 'en', start_url: './', scope: './', display: 'standalone', background_color: '#1b2559', theme_color: '#1b2559', icons: [192, 512].flatMap(n => ['any', 'maskable'].map(purpose => ({ src: `icons/icon-${n}.png`, sizes: `${n}x${n}`, type: 'image/png', purpose }))) }, null, 1));
-const files = [...JS, ...['fonts', 'icons'].flatMap(d => fs.readdirSync(path.join(out, d)).filter(f => !f.endsWith('.txt')).map(f => d + '/' + f))];
+const files = [...JS, ...DIRS.flatMap(d => fs.readdirSync(path.join(out, d)).filter(f => !/LICENSE|\.txt$/.test(f)).map(f => d + '/' + f))];
 const h = crypto.createHash('sha1'); h.update(html); files.forEach(f => h.update(fs.readFileSync(path.join(out, f))));
 const name = 'ielts-app-' + h.digest('hex').slice(0, 10);
 fs.writeFileSync(path.join(out, 'sw.js'), `// Everything is saved on install, so the app opens with or without a signal. A new version is used at the next start.
